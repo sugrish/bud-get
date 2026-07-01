@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Budget Planner{% endblock %}
+
+{% block content %}
+    <h1>Budget Planner</h1>
+
+    {% if total_budget == 0 %}
+        <form method="POST">
+            {% csrf_token %}
+            {{ budget_form.as_p }}
+            <button type="submit" name="set_budget">Set Budget</button>
+        </form>
+    {% else %}
+        <h3>Total Budget: {{ total_budget }}</h3>
+        
+        <fieldset>
+            <legend>Add New Activity</legend>
+            <form method="POST">
+                {% csrf_token %}
+                {{ activity_form.as_p }}
+                <button type="submit" name="add_activity">Add Activity</button>
+            </form>
+        </fieldset>
+    {% endif %}
+
+    <hr>
+
+    <h2>Activity Summary</h2>
+    <ul>
+        {% for activity, data in actbuddead.items %}
+            <li><strong>{{ activity }}</strong>: Budget = {{ data.0 }}, Deadline = {{ data.1 }}</li>
+        {% empty %}
+            <li>No activities added yet.</li>
+        {% endfor %}
+    </ul>
+
+    <p><strong>Total Budget Allocated:</strong> {{ current_sum }} / {{ total_budget }}</p>
+
+    {% if total_budget > 0 %}
+        {% if is_exceeded %}
+            <p style="color: red;">⚠️ Warning: You have exceeded your total budget by {{ difference }}!</p>
+        {% else %}
+            <p style="color: green;">✅ Remaining unallocated budget: {{ difference }}</p>
+        {% endif %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" name="reset" style="background-color: #ff4d4d; color: white;">Clear and Reset All</button>
+    </form>
+{% endblock %}

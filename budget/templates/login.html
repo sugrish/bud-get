@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+    <section class="login-panel">
+        <h1>Login</h1>
+        <form method="post" action="">
+            {% csrf_token %}
+            {{ log_form.as_p }}
+            <button type="submit">Login and go to Budget</button>
+        </form>
+
+        <p>Or go directly without logging in: <a href="{% url 'home_page' %}">Go to Budget</a></p>
+    </section>
+{% endblock %}

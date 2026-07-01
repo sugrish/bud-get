@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Budget App{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'budget/styles.css' %}?v=2">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="audio-panel">
+        <audio id="bg-music" preload="metadata"></audio>
+        <div id="audio-controls">
+            <button id="music-toggle">Play music</button>
+            <p id="music-status">Click to start galaxy soundtrack.</p>
+        </div>
+    </div>
+    <main class="page-shell">
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        const tracks = [
+           "{% static 'budget/song2.mp3' %}",
+          "{% static 'budget/song4.mpeg' %}",
+           "{% static 'budget/song1.mp3' %}"
+        ];
+
+        function pickRandomTrack() {
+            return tracks[Math.floor(Math.random() * tracks.length)];
+        }
+
+        function saveAudioState(audio) {
+            sessionStorage.setItem('bgMusicSrc', audio.src);
+            sessionStorage.setItem('bgMusicTime', audio.currentTime);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const audio = document.getElementById('bg-music');
+            const toggle = document.getElementById('music-toggle');
+            const status = document.getElementById('music-status');
+            const savedTrack = sessionStorage.getItem('bgMusicSrc');
+            const savedTime = sessionStorage.getItem('bgMusicTime');
+
+            audio.src = savedTrack && tracks.includes(savedTrack) ? savedTrack : pickRandomTrack();
+
+            audio.addEventListener('loadedmetadata', function() {
+                if (savedTime && !isNaN(savedTime)) {
+                    const time = Math.min(parseFloat(savedTime), audio.duration - 0.1);
+                    if (time > 0) {
+                        audio.currentTime = time;
+                    }
+                }
+            });
+
+            const updateStatus = function(message) {
+                status.textContent = message;
+            };
+
+            audio.addEventListener('timeupdate', function() {
+                saveAudioState(audio);
+            });
+
+            audio.addEventListener('ended', function() {
+                audio.src = pickRandomTrack();
+                saveAudioState(audio);
+                audio.play().catch(function() {
+                    updateStatus('Autoplay blocked. Click Play music to resume.');
+                });
+            });
+
+            toggle.addEventListener('click', function() {
+                if (audio.paused) {
+                    audio.play().then(function() {
+                        toggle.textContent = 'Pause music';
+                        updateStatus('Galaxy soundtrack enabled.');
+                    }).catch(function() {
+                        updateStatus('Playback blocked. Tap the button again to start.');
+                    });
+                } else {
+                    audio.pause();
+                    toggle.textContent = 'Play music';
+                    updateStatus('Galaxy soundtrack paused.');
+                }
+            });
+
+            window.addEventListener('pagehide', function() {
+                saveAudioState(audio);
+            });
+
+            audio.play().then(function() {
+                toggle.textContent = 'Pause music';
+                updateStatus('Galaxy soundtrack enabled.');
+            }).catch(function() {
+                updateStatus('Autoplay blocked. Click Play music to start.');
+            });
+        });
+    </script>
+</body>
+</html>
